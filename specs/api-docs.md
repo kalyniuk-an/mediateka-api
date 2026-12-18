@@ -31,7 +31,8 @@ Done when:
 - An expired or unknown session cookie: endpoints that need a session return 401, the same as no cookie. `/docs` and `/docs/openapi.yaml` ignore the cookie.
 - `POST /auth/logout` without a session returns 204.
 - A 400 for a malformed JSON body uses the same error shape as a validation error, with the message under `errors.body`.
-- A method other than `GET` on `/docs` or `/docs/openapi.yaml`, for example `POST /docs`: the same response as any unknown route, 404 `Route not found`.
+- A method other than `GET` or `HEAD` on `/docs` or `/docs/openapi.yaml`, for example `POST /docs`: the same response as any unknown route, 404 `Route not found`. `HEAD` works like `GET`.
+- Any other path under `/docs`, for example `/docs/index.html`: 404 `Route not found`. Only the files the Swagger UI page needs are served there.
 
 ## Out of scope
 
