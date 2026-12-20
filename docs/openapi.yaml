@@ -139,7 +139,8 @@ paths:
       tags: [media]
       summary: List items
       description: |
-        Returns one page of the user's items, from newest to oldest.
+        Returns one page of the user's items. Without `sort`, the items go
+        from newest to oldest. With `sort`, they go by rating; see `sort`.
       security:
         - sessionCookie: []
       parameters:
@@ -148,6 +149,19 @@ paths:
           description: Return only items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: sort
+          in: query
+          description: |
+            Order the items by rating: `rating_desc` from highest to lowest,
+            `rating_asc` from lowest to highest. In both directions, items
+            without a rating come last. Items with the same rating, and items
+            without a rating, go from newest to oldest. Values are
+            case-sensitive. Any other value, an empty value, or `sort` sent
+            more than once returns 400.
+          schema:
+            type: string
+            enum: [rating_desc, rating_asc]
+          example: rating_desc
         - name: page
           in: query
           description: The page number, from 1.
@@ -185,7 +199,28 @@ paths:
                 totalItems: 1
                 totalPages: 1
         "400":
-          $ref: "#/components/responses/ValidationError"
+          description: |
+            A query parameter is not valid. `errors` lists the messages for
+            each parameter.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+              examples:
+                sort:
+                  summary: An unknown sort value
+                  value:
+                    message: 'sort: Invalid option: expected one of "rating_desc"|"rating_asc"'
+                    errors:
+                      sort:
+                        - 'Invalid option: expected one of "rating_desc"|"rating_asc"'
+                page:
+                  summary: A page number below 1
+                  value:
+                    message: "page: Too small: expected number to be >=1"
+                    errors:
+                      page:
+                        - "Too small: expected number to be >=1"
         "401":
           $ref: "#/components/responses/Unauthorized"
     post:

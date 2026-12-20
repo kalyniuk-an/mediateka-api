@@ -14,7 +14,7 @@ A REST API where one person keeps a personal list of books, movies, series and g
 
 - Sign up, log in, log out, and see the current user. The session is kept in a cookie.
 - Add an item to the list: title, type, status, and a rating for completed items.
-- View one item, or view the list page by page, filtered by status.
+- View one item, or view the list page by page, filtered by status and sorted by rating.
 - Change an item.
 - Delete an item.
 
@@ -28,7 +28,11 @@ There are no other features.
 2. A rating is an integer from 1 to 5.
 3. Only a completed item has a rating.
 4. Any status can change to any other status.
-5. There are no other product rules. For example, two items can have the same title.
+5. By default, the list is sorted from newest to oldest.
+6. The user can sort the list by rating, from highest to lowest or from lowest to highest.
+7. When the list is sorted by rating, items without a rating come last, in both directions.
+8. When the list is sorted by rating, items with the same rating, and items without a rating, are sorted from newest to oldest.
+9. There are no other product rules. For example, two items can have the same title.
 
 ### Implemented in code, not separately confirmed
 
@@ -42,7 +46,7 @@ There are no other features.
 - An email address is registered only once. Email addresses are compared in lower case.
 - A password is at least 8 characters.
 - A session lasts 7 days.
-- The list is sorted from newest to oldest and shows 20 items per page by default, 100 at most.
+- The list shows 20 items per page by default, 100 at most.
 
 ## Open questions
 
