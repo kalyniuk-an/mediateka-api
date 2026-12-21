@@ -14,7 +14,7 @@ A REST API where one person keeps a personal list of books, movies, series and g
 
 - Sign up, log in, log out, and see the current user. The session is kept in a cookie.
 - Add an item to the list: title, type, status, and a rating for completed items.
-- View one item, or view the list page by page, filtered by status and sorted by rating.
+- View one item, or view the list page by page, filtered by status and by type, and sorted by rating.
 - Change an item.
 - Delete an item.
 

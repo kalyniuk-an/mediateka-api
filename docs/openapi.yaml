@@ -139,8 +139,9 @@ paths:
       tags: [media]
       summary: List items
       description: |
-        Returns one page of the user's items. Without `sort`, the items go
-        from newest to oldest. With `sort`, they go by rating; see `sort`.
+        Returns one page of the user's items, filtered by `status` and `type`
+        when they are sent. Without `sort`, the items go from newest to
+        oldest. With `sort`, they go by rating; see `sort`.
       security:
         - sessionCookie: []
       parameters:
@@ -149,6 +150,15 @@ paths:
           description: Return only items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: type
+          in: query
+          description: |
+            Return only items of this type. `totalItems` and `totalPages`
+            count only these items. Values are case-sensitive. Any other
+            value, an empty value, or `type` sent more than once returns 400.
+          schema:
+            $ref: "#/components/schemas/MediaType"
+          example: book
         - name: sort
           in: query
           description: |
@@ -214,6 +224,13 @@ paths:
                     errors:
                       sort:
                         - 'Invalid option: expected one of "rating_desc"|"rating_asc"'
+                type:
+                  summary: An unknown type
+                  value:
+                    message: 'type: Invalid option: expected one of "book"|"movie"|"series"|"game"'
+                    errors:
+                      type:
+                        - 'Invalid option: expected one of "book"|"movie"|"series"|"game"'
                 page:
                   summary: A page number below 1
                   value:

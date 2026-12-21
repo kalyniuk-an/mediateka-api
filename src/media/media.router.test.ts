@@ -221,6 +221,89 @@ describe("GET /media", () => {
       expect(res.body).toHaveProperty("errors.sort");
     });
   });
+
+  describe("filter by type", () => {
+    // Created oldest to newest.
+    beforeEach(async () => {
+      const items = [
+        { title: "Dune", type: "book", status: "completed", rating: 5 },
+        { title: "Neuromancer", type: "book", status: "completed", rating: 3 },
+        { title: "Solaris", type: "book", status: "planned" },
+        { title: "Hades", type: "game", status: "completed", rating: 4 },
+        { title: "Alien", type: "movie", status: "planned" },
+      ];
+      for (const item of items) {
+        await agent.post("/media").send(item);
+      }
+    });
+
+    it("returns only items of the type, newest first", async () => {
+      const res = await agent.get("/media?type=book");
+
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({
+        items: [
+          { title: "Solaris" },
+          { title: "Neuromancer" },
+          { title: "Dune" },
+        ],
+        totalItems: 3,
+      });
+    });
+
+    it("filters together with the status filter", async () => {
+      const res = await agent.get("/media?type=book&status=completed");
+
+      expect(res.body).toMatchObject({
+        items: [{ title: "Neuromancer" }, { title: "Dune" }],
+        totalItems: 2,
+      });
+    });
+
+    it("filters together with sort and pages", async () => {
+      const query = "type=book&sort=rating_desc&perPage=2";
+
+      const first = await agent.get(`/media?${query}&page=1`);
+      const second = await agent.get(`/media?${query}&page=2`);
+
+      expect(first.body).toMatchObject({
+        items: [{ title: "Dune" }, { title: "Neuromancer" }],
+      });
+      expect(second.body).toMatchObject({
+        items: [{ title: "Solaris" }],
+        page: 2,
+        perPage: 2,
+        totalItems: 3,
+        totalPages: 2,
+      });
+    });
+
+    it("returns an empty page for a type without items", async () => {
+      const res = await agent.get("/media?type=series");
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({
+        items: [],
+        page: 1,
+        perPage: 20,
+        totalItems: 0,
+        totalPages: 0,
+      });
+    });
+
+    it.each([
+      "type=Book",
+      "type=podcast",
+      "type=",
+      "type=book&type=book",
+      "type=book&type=movie",
+    ])("rejects %s", async (query) => {
+      const res = await agent.get(`/media?${query}`);
+
+      expect(res.status).toBe(400);
+      expect(res.body).toHaveProperty("errors.type");
+    });
+  });
 });
 
 describe("another user's items", () => {
@@ -276,6 +359,17 @@ describe("another user's items", () => {
 
     expect(res.body).toMatchObject({
       items: [{ title: "Dune" }],
+      totalItems: 1,
+    });
+  });
+
+  it("filters only the user's own items", async () => {
+    await agent.post("/media").send({ title: "Celeste", type: "game" });
+
+    const res = await agent.get("/media?type=game");
+
+    expect(res.body).toMatchObject({
+      items: [{ title: "Celeste" }],
       totalItems: 1,
     });
   });
