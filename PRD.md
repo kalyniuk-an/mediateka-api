@@ -36,17 +36,17 @@ There are no other features.
 
 ### Implemented in code, not separately confirmed
 
-- An item type is one of: book, movie, series, game.
-- An item status is one of: planned, in progress, completed. A new item without a status is planned.
-- A title is 1 to 100 characters after leading and trailing spaces are removed.
-- When an item becomes completed, the API sets its completion date to the current time. The user cannot set this date.
-- While an item stays completed, its completion date does not change. Its rating stays unless a new rating is sent.
-- When an item stops being completed, the API removes its rating and its completion date. A rating sent with a non-completed status is rejected.
-- Another user's item returns 404 "not found", the same as an item that does not exist.
-- An email address is registered only once. Email addresses are compared in lower case.
-- A password is at least 8 characters.
-- A session lasts 7 days.
-- The list shows 20 items per page by default, 100 at most.
+- An item type is one of: book, movie, series, game. (`prisma/schema.prisma:11-16`, `src/media/media.schema.ts:4`)
+- An item status is one of: planned, in progress, completed. A new item without a status is planned. (`prisma/schema.prisma:18-22`, `src/media/media.schema.ts:5`, `src/media/media.schema.ts:16`)
+- A title is 1 to 100 characters after leading and trailing spaces are removed. (`src/media/media.schema.ts:7`)
+- When an item becomes completed, the API sets its completion date to the current time. The user cannot set this date. (`src/media/completion-rule.ts:43`, `src/media/media.schema.ts:13-18`, `src/media/media.schema.ts:21-26`)
+- While an item stays completed, its completion date does not change. Its rating stays unless a new rating is sent. (`src/media/completion-rule.ts:35-41`)
+- When an item stops being completed, the API removes its rating and its completion date. A rating sent with a non-completed status is rejected. (`src/media/completion-rule.ts:22-33`)
+- Another user's item returns 404 "not found", the same as an item that does not exist. (`src/media/media.service.ts:13`, `src/media/media.service.ts:87-93`, `src/media/media.service.ts:120`, `src/media/media.service.ts:140-145`)
+- An email address is registered only once. Email addresses are compared in lower case. (`prisma/schema.prisma:26`, `src/auth/auth.service.ts:48-53`, `src/auth/auth.schema.ts:3`)
+- A password is at least 8 characters. (`src/auth/auth.schema.ts:7`)
+- A session lasts 7 days. (`src/auth/auth.service.ts:9`, `src/auth/auth.service.ts:32`, `src/auth/auth.service.ts:91-94`, `src/middleware/authenticate.ts:27`)
+- The list shows 20 items per page by default, 100 at most. (`src/media/media.schema.ts:38`)
 
 ## Open questions
 
